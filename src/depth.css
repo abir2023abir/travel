@@ -1,6 +1,6 @@
 /* The third dimension: WebGL stages, tilt, extrusion and lift. Loaded after styles.css. */
 :root { --lift: 0 1px 2px #0b24300f, 0 10px 24px -12px #0b243038; --lift-2: 0 2px 4px #0b243014, 0 28px 50px -18px #0b243059 }
-.stage { position: absolute; inset: 0 } .stage canvas { display: block; opacity: 0; transition: opacity .9s } .stage canvas, .stage.ready canvas { opacity: 1 }
+.stage { position: absolute; inset: 0 } .stage canvas { display: block } .globe .stage canvas { opacity: 0; transition: opacity 1.1s var(--ease) } .globe.ready .stage canvas { opacity: 1 }
 .no3d { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--soft); padding: 24px }
 .wait { min-height: 80vh }
 
@@ -11,8 +11,9 @@
 
 /* Globe */
 .globe { position: absolute; inset: 0; overflow: hidden; background: #071a24; cursor: grab; touch-action: pan-y; user-select: none } .globe.held { cursor: grabbing }
-.globe-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden } .globe-tags > * { position: absolute; left: 0; top: 0; visibility: hidden; font-style: normal; color: #fff; font-size: 15.5px; font-weight: 560; line-height: 1; white-space: nowrap; padding: 0 0 0 11px; margin-top: -13px; height: 28px; display: flex; align-items: center; will-change: transform }
-.globe-tags span { padding: 5px 5px 2px; text-shadow: 0 0 3px #04121a, 0 1px 6px #04121a; border-radius: var(--r); transition: background-color .15s, color .15s } .globe-tags .flip { padding: 0 11px 0 0; margin-left: calc(-1 * var(--w, 0px)) } .globe-tags button { pointer-events: auto; cursor: pointer }
+.globe-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden } .globe-tags > * { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; font-style: normal; color: #fff; font-size: 15.5px; font-weight: 560; line-height: 1; white-space: nowrap; padding: 0 0 0 11px; margin-top: -13px; height: 28px; display: flex; align-items: center; will-change: transform }
+.globe-tags span { padding: 5px 5px 2px; text-shadow: 0 0 3px #04121a, 0 1px 6px #04121a; border-radius: var(--r); transition: background-color .15s, color .15s } .globe-tags [data-flip] { padding: 0 11px 0 0; margin-left: calc(-1 * var(--w, 0px)) } .globe-tags button { pointer-events: auto; cursor: pointer }
+.globe-tags [data-show] { opacity: 1; visibility: visible }
 .globe-tags .on { font-size: 18px; font-weight: 700; z-index: 1 } .globe-tags button:hover span, .globe-tags button:focus-visible span { background: #fff; color: var(--ink); text-shadow: none }
 .globe .map { background: #071a24 }
 .hero { background: #071a24; color: #fff } .hero-text > p, .hero-note { color: #dbe8ed } .hero-fare b { color: #ff8fc3 } .hero-text { text-shadow: 0 0 24px #071a24, 0 0 6px #071a24 } .hero-note { text-shadow: 0 0 8px #071a24 } .search { color: var(--ink); box-shadow: 0 14px 30px -14px #000c } @media (min-width: 900px) { .hero-text { max-width: min(500px, 36vw) } } .hero .btn-go { height: 68px; margin-bottom: 4px }

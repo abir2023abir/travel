@@ -67,7 +67,7 @@ export default function Home() {
           )}
         </div>
         <div className="hero-map">
-          <Globe label="Globe of flights from Dhaka. Choose a city to fly there." routes={[{ stops, on: true }]} onPick={(c) => setS({ ...s, from: s.from === c ? 'DAC' : s.from, to: c })}
+          <Globe auto label="Globe of flights from Dhaka. Choose a city to fly there." routes={[{ stops, on: true }]} onPick={(c) => setS({ ...s, from: s.from === c ? 'DAC' : s.from, to: c })}
             frame={small ? { x: 0.5, y: 0.5, size: 0.35 } : size.w < 1240 ? { x: 0.8, y: 0.4, size: 0.36, avoid: { x: 430, y: 480 } } : { x: 0.735, y: 0.45, size: 0.44, avoid: { x: Math.min(560, size.w * 0.4), y: 480 } }}
             fallback={<WorldMap dark label="Map of flights from Dhaka. Choose a city to set your destination." routes={[{ stops, on: true }]} onPick={(c) => setS({ ...s, from: s.from === c ? 'DAC' : s.from, to: c })}
               pad={small ? { t: 30, r: 60, b: 30, l: 60 } : { t: 60, r: 110, b: 190, l: size.w * 0.4 }} hero={small ? { ax: 0.52, ay: 0.46, span: 1050 } : { ax: 0.665, ay: 0.47, span: 2050, avoid: { x: Math.min(620, size.w * 0.42), y: 470 } }} />} />

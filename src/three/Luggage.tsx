@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { calm } from '../components/ui'
-import { Stage, Studio } from './stage'
+import { ease, Stage, Studio } from './stage'
 
 type Bag = { w: number; h: number; d: number; x: number; z: number; turn: number; color: string }
 function Case({ bag, delay }: { bag: Bag; delay: number }) {
@@ -44,7 +44,7 @@ function Turntable({ kg, cabin }: { kg: number; cabin: number }) {
     else if (kg > 0) out.push({ w: 0.78, h: 1.14, d: 0.4, x: -0.1, z: -0.05, turn: 0.3, color: '#b4005a' })
     return out
   }, [kg])
-  useFrame(({ clock }) => { if (g.current && !still) g.current.rotation.y += ((pointer.x * 0.55 + Math.sin(clock.elapsedTime * 0.4) * 0.09) - g.current.rotation.y) * 0.06 })
+  useFrame(({ clock }, dt) => { if (g.current && !still) g.current.rotation.y = ease(g.current.rotation.y, pointer.x * 0.55 + Math.sin(clock.elapsedTime * 0.4) * 0.09, 3.6, dt) })
   const s = Math.min(1.12, (size.width / size.height) * 0.9)
   return <group ref={g} position={[-0.05, -0.98, 0]} scale={s}>{bags.map((b, i) => <Case key={`${kg}-${cabin}-${i}`} bag={b} delay={i * 0.16} />)}</group>
 }

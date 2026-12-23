@@ -1,5 +1,5 @@
 'use client'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -33,15 +33,36 @@ class Guard extends Component<{ fallback: ReactNode; children: ReactNode }, { ba
   override render() { return this.state.bad ? this.props.fallback : this.props.children }
 }
 
-/** A canvas that exists only near the screen, stops drawing off screen, and falls back when WebGL is missing. */
+/** Lowers the sharpness a step when a phone cannot keep up. If a step does not help, the browser itself is
+ *  capping the rate (battery saver), so the sharpness comes back and stays. */
+function Pace({ onSlow, onCapped }: { onSlow: () => void; onCapped: () => void }) {
+  const m = useRef({ t: 0, n: 0, slow: 0, warm: 0, before: 0, done: false })
+  useFrame((_, dt) => {
+    const q = m.current
+    if (q.done) return
+    if (dt > 0.3) { q.t = 0; q.n = 0; return } // back from a hidden tab or off screen
+    if (q.warm < 2) { q.warm += dt; return }
+    q.t += dt; q.n++
+    if (q.t < 1) return
+    const fps = q.n / q.t
+    q.slow = fps < 48 ? q.slow + 1 : 0; q.t = 0; q.n = 0
+    if (q.slow < 2) return
+    if (q.before && fps < q.before * 1.08) { q.done = true; onCapped(); return }
+    q.before = fps; q.slow = 0; q.warm = 0; onSlow()
+  })
+  return null
+}
+
+/** A canvas that is made shortly before it is needed, stops drawing off screen, and falls back when WebGL is missing. */
 export function Stage({ children, fallback, fov = 28, z = 6, y = 0, shadows, className = '' }: { children: ReactNode; fallback: ReactNode; fov?: number; z?: number; y?: number; shadows?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false), [seen, setSeen] = useState(false), [lost, setLost] = useState(false)
+  const sharp = useMemo(() => Math.min(devicePixelRatio || 1, 1.75), []), [dpr, setDpr] = useState(sharp)
   const still = useMemo(calm, []), ok = useMemo(hasWebGL, [])
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const a = new IntersectionObserver(([e]) => setNear(!!e?.isIntersecting), { rootMargin: '700px 0px' })
+    const a = new IntersectionObserver(([e]) => { if (e?.isIntersecting) setNear(true) }, { rootMargin: '900px 0px' })
     const b = new IntersectionObserver(([e]) => setSeen(!!e?.isIntersecting))
     a.observe(el); b.observe(el)
     return () => { a.disconnect(); b.disconnect() }
@@ -50,9 +71,10 @@ export function Stage({ children, fallback, fov = 28, z = 6, y = 0, shadows, cla
     <div ref={ref} className={`stage ${className}`}>
       {!ok || lost ? fallback : near && (
         <Guard fallback={fallback}>
-          <Canvas shadows={shadows ? 'percentage' : false} dpr={[1, 1.75]} frameloop={still ? 'demand' : seen ? 'always' : 'never'} camera={{ fov, position: [0, y, z], near: 0.05, far: 60 }}
+          <Canvas shadows={shadows ? 'percentage' : false} dpr={dpr} frameloop={still ? 'demand' : seen ? 'always' : 'never'} camera={{ fov, position: [0, y, z], near: 0.05, far: 60 }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
             onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', (e) => { if (gl.domElement.isConnected) { e.preventDefault(); setLost(true) } })}>
+            {!still && <Pace onSlow={() => setDpr((d) => Math.max(0.75, d - 0.25))} onCapped={() => setDpr(sharp)} />}
             {children}
           </Canvas>
         </Guard>
