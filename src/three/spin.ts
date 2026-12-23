@@ -1,5 +1,5 @@
 /** How the globe moves: it flies to a route, rests a moment, then turns by itself. A hand can take over at any time. */
-export const SPIN = 0.085 // radians a second, one full turn in about 74 seconds
+export const SPIN = 0.14 // radians a second, one full turn in about 45 seconds
 const MAX = 5
 export type Spin = { yaw: number; pitch: number; dist: number; vYaw: number; vPitch: number; vDist: number; mode: 'fly' | 'held' | 'free'; rest: number }
 export type Goal = { yaw: number; pitch: number; dist: number }
@@ -17,7 +17,7 @@ const blend = (a: number, b: number, speed: number, dt: number) => b + (a - b) *
 const tilt = (p: number) => Math.max(-1.1, Math.min(1.1, p))
 
 export function stepSpin(s: Spin, goal: Goal, hand: Hand, auto: boolean, frame: number): Spin {
-  const dt = Math.min(Math.max(frame, 0.001), 0.05), n = { ...s }
+  const dt = Math.min(Math.max(frame, 0.001), 0.1), n = { ...s }
   ;[n.dist, n.vDist] = damp(s.dist, s.vDist, goal.dist, 0.75, dt)
   if (hand.held) {
     n.mode = 'held'; n.rest = 0
@@ -31,7 +31,7 @@ export function stepSpin(s: Spin, goal: Goal, hand: Hand, auto: boolean, frame: 
     const to = near(s.yaw, goal.yaw)
     ;[n.yaw, n.vYaw] = damp(s.yaw, s.vYaw, to, 1, dt); [n.pitch, n.vPitch] = damp(s.pitch, s.vPitch, goal.pitch, 1, dt)
     if (Math.abs(n.yaw - to) < 0.02 && Math.abs(n.vYaw) < 0.03) n.rest += dt
-    if (auto && n.rest > 0.7) n.mode = 'free'
+    if (auto && n.rest > 0.3) n.mode = 'free'
     return n
   }
   n.vYaw = blend(s.vYaw, auto && !hand.pause ? SPIN : 0, hand.pause ? 5 : 1.5, dt)

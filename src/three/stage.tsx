@@ -54,11 +54,11 @@ function Pace({ onSlow, onCapped }: { onSlow: () => void; onCapped: () => void }
 }
 
 /** A canvas that is made shortly before it is needed, stops drawing off screen, and falls back when WebGL is missing. */
-export function Stage({ children, fallback, fov = 28, z = 6, y = 0, shadows, className = '' }: { children: ReactNode; fallback: ReactNode; fov?: number; z?: number; y?: number; shadows?: boolean; className?: string }) {
+export function Stage({ children, fallback, fov = 28, z = 6, y = 0, shadows, live = false, className = '' }: { children: ReactNode; fallback: ReactNode; fov?: number; z?: number; y?: number; shadows?: boolean; /** Keeps moving even when the device asks for less motion. The caller must offer a pause button or keep the motion slight. */ live?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false), [seen, setSeen] = useState(false), [lost, setLost] = useState(false)
   const sharp = useMemo(() => Math.min(devicePixelRatio || 1, 1.75), []), [dpr, setDpr] = useState(sharp)
-  const still = useMemo(calm, []), ok = useMemo(hasWebGL, [])
+  const still = useMemo(calm, []) && !live, ok = useMemo(hasWebGL, [])
   useEffect(() => {
     const el = ref.current
     if (!el) return

@@ -11,7 +11,7 @@ describe('globe motion', () => {
     const a = run(startSpin(goal), 12), rest = a.find((s) => s.rest > 1)!
     expect(rest.yaw).toBeCloseTo(goal.yaw, 1)
     expect(a.at(-1)!.vYaw).toBeCloseTo(SPIN, 3)
-    expect(run(a.at(-1)!, 74).at(-1)!.yaw - a.at(-1)!.yaw).toBeGreaterThan(2 * Math.PI * 0.98)
+    expect(run(a.at(-1)!, 45).at(-1)!.yaw - a.at(-1)!.yaw).toBeGreaterThan(2 * Math.PI * 0.98)
   })
   it('never jerks on the way', () => expect(jerk(run(startSpin(goal), 20))).toBeLessThan(0.12))
   it('follows the hand exactly', () => {

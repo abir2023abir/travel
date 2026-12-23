@@ -15,6 +15,7 @@
 .globe-tags span { padding: 5px 5px 2px; text-shadow: 0 0 3px #04121a, 0 1px 6px #04121a; border-radius: var(--r); transition: background-color .15s, color .15s } .globe-tags [data-flip] { padding: 0 11px 0 0; margin-left: calc(-1 * var(--w, 0px)) } .globe-tags button { pointer-events: auto; cursor: pointer }
 .globe-tags [data-show] { opacity: 1; visibility: visible }
 .globe-tags .on { font-size: 18px; font-weight: 700; z-index: 1 } .globe-tags button:hover span, .globe-tags button:focus-visible span { background: #fff; color: var(--ink); text-shadow: none }
+.globe-pause { position: absolute; z-index: 2; top: 14px; right: var(--m); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #0b2430; color: #fff; cursor: pointer; transition: background-color .2s } .globe-pause:hover { background: #fff; color: var(--ink) }
 .globe .map { background: #071a24 }
 .hero { background: #071a24; color: #fff } .hero-text > p, .hero-note { color: #dbe8ed } .hero-fare b { color: #ff8fc3 } .hero-text { text-shadow: 0 0 24px #071a24, 0 0 6px #071a24 } .hero-note { text-shadow: 0 0 8px #071a24 } .search { color: var(--ink); box-shadow: 0 14px 30px -14px #000c } @media (min-width: 900px) { .hero-text { max-width: min(500px, 36vw) } } .hero .btn-go { height: 68px; margin-bottom: 4px }
 
